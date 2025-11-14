@@ -1,0 +1,44 @@
+###############################################################################
+# Version: 1.2.0
+# Date:    2025-10-15
+# Author:  Sergey Tyurin
+# License: MIT
+###############################################################################
+
+services:
+  app:
+    container_name: ${CONTAINER_NAME:-app}
+    image: custler/${CONTAINER_NAME}:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - USER_ID=${USER_ID}
+        - GROUP_ID=${GROUP_ID}
+        - USER_NAME=${USER_NAME}
+        - NVM_VERSION=${NVM_VERSION}
+        - NODEJS_VERSION=${NODEJS_VERSION}
+        - HHB_VERSION=${HHB_VERSION}
+        - SHL_PYTHON_VERSION=${SHL_PYTHON_VERSION}
+    restart: unless-stopped
+    hostname: "${CONTAINER_NAME:-app}"
+    user: "${USER_ID}:${GROUP_ID}"
+    volumes:
+      - ./data:/data
+    working_dir: /data
+    environment:
+      - ZSTD_LIB_DIR=/usr/lib/x86_64-linux-gnu
+      - TOOLROOT=/opt/riscv
+    tty: true
+    stdin_open: true
+    networks:
+      - private_net
+###############################################################################
+# Networks                                                                    #
+###############################################################################
+networks:
+  # Private, internal-only bridge network isolated from other Compose stacks
+  private_net:
+    name: "${CONTAINER_NAME}_net" # Unique, readable name
+    driver: bridge
+#    internal: true        # Block traffic to/from outside of this network
